@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real or AI? | Qassim Science Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#030810;--cyan:#00f0ff;--green:#00ff88;--purple:#a855f7;
+  --pink:#ff2d75;--gold:#ffd700;--orange:#ff6b35;
+  --text:#e0f7ff;--muted:#5a8fa8;--card:rgba(0,240,255,.04);--border:rgba(0,240,255,.15);
+}
+html,body{min-height:100vh;width:100%;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;align-items:center;
+  font-family:'Rajdhani','Cairo',sans-serif;min-height:100vh;
+}
+[dir="rtl"] body,[dir="rtl"] *{font-family:'Cairo','Rajdhani',sans-serif}
+h1,h2,.game-title{font-family:'Orbitron','Cairo',sans-serif}
+
+/* ===== FULL SCREEN SCIENTIFIC BG ===== */
+#sci-bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.bg-fullscreen{
+  position:absolute;inset:0;
+  background-image:url('https://www.qscedu.sa/web/image/3243-a458d0b2/%D8%A7%D9%84%D9%85%D9%84%D9%81-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81%D9%8A-%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D9%85-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A2022--.-.webp');
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  opacity:.07;animation:bgBreath 8s ease-in-out infinite;
+}
+@keyframes bgBreath{0%,100%{opacity:.05;transform:scale(1)}50%{opacity:.12;transform:scale(1.02)}}
+.grid-overlay{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,240,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.02) 1px,transparent 1px);
+  background-size:50px 50px;animation:gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse{0%,100%{opacity:.4}50%{opacity:1}}
+.scan-line{position:absolute;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,rgba(0,240,255,.3),transparent);animation:scanMove 5s linear infinite}
+@keyframes scanMove{0%{top:-2px}100%{top:100%}}
+.molecule{position:absolute;opacity:.08;animation:molFloat linear infinite}
+.molecule circle{fill:none;stroke:var(--cyan);stroke-width:1.5}
+.molecule line{stroke:var(--cyan);stroke-width:1}
+.molecule .nucleus{fill:var(--cyan);opacity:.5}
+@keyframes molFloat{0%{transform:translate(0,100vh) rotate(0)}100%{transform:translate(40px,-100vh) rotate(360deg)}}
+.data-stream{position:absolute;top:-20px;font-family:'Orbitron',monospace;font-size:10px;color:rgba(0,240,255,.08);writing-mode:vertical-rl;animation:dataFall linear infinite;white-space:nowrap}
+@keyframes dataFall{0%{transform:translateY(0)}100%{transform:translateY(110vh)}}
+.particle{position:absolute;border-radius:50%;animation:particleDrift linear infinite}
+@keyframes particleDrift{0%{transform:translate(0,0);opacity:0}10%{opacity:.5}90%{opacity:.5}100%{transform:translate(60px,-120vh);opacity:0}}
+
+/* ===== SOUND ===== */
+.sound-toggle{position:fixed;top:16px;right:16px;z-index:500;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:rgba(0,240,255,.05);backdrop-filter:blur(8px);color:var(--cyan);font-size:1.2rem;cursor:pointer;transition:.3s}
+.sound-toggle:hover{background:rgba(0,240,255,.15);transform:scale(1.1);box-shadow:0 0 20px rgba(0,240,255,.3)}
+
+/* ===== LOADING ===== */
+#loadingScreen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .8s,visibility .8s}
+#loadingScreen.hide{opacity:0;visibility:hidden}
+.loading-bg{position:absolute;inset:0;background-image:url('https://www.qscedu.sa/web/image/3243-a458d0b2/%D8%A7%D9%84%D9%85%D9%84%D9%81-%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81%D9%8A-%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D9%85-%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A2022--.-.webp');background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.1;animation:bgBreath 6s ease-in-out infinite}
+.loading-content{position:relative;z-index:2;text-align:center;padding:20px}
+.loading-logo-wrap{position:relative;width:220px;height:220px;margin:0 auto 28px}
+.orbit-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;animation:orbitSpin 2s linear infinite}
+.orbit-ring::before{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cyan);top:-6px;left:50%;transform:translateX(-50%);box-shadow:0 0 12px var(--cyan)}
+.orbit-ring.r2{inset:22px;animation-duration:2.8s;animation-direction:reverse}
+.orbit-ring.r2::before{background:var(--green);box-shadow:0 0 12px var(--green)}
+.orbit-ring.r3{inset:44px;animation-duration:3.5s}
+.orbit-ring.r3::before{background:var(--purple);box-shadow:0 0 12px var(--purple)}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+.loading-logo{width:150px;height:150px;border-radius:50%;object-fit:contain;position:relative;z-index:2;border:3px solid var(--cyan);box-shadow:0 0 50px rgba(0,240,255,.5);animation:logoPulse 2s ease-in-out infinite;background:rgba(0,240,255,.03)}
+@keyframes logoPulse{0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(0,240,255,.4)}50%{transform:scale(1.05);box-shadow:0 0 60px rgba(0,240,255,.7)}}
+.loading-title{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;background:linear-gradient(90deg,var(--cyan),var(--green),var(--cyan));background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite;margin-bottom:4px;letter-spacing:3px}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.loading-arabic{font-size:1.4rem;color:var(--gold);margin-bottom:28px;font-weight:700}
+.loading-bar-wrap{width:320px;max-width:80vw;height:10px;background:rgba(0,240,255,.1);border-radius:8px;margin:0 auto;overflow:hidden;border:1px solid rgba(0,240,255,.2)}
+.loading-bar{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 15px rgba(0,240,255,.6);transition:width .1s}
+.loading-pct{margin-top:12px;font-family:'Orbitron',monospace;font-size:.9rem;color:var(--cyan);letter-spacing:2px}
+.loading-status{margin-top:10px;font-size:.85rem;color:var(--muted);font-family:'Orbitron',monospace;letter-spacing:1px}
+.loading-status span{animation:blink 1s infinite}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+
+/* ===== SCREENS ===== */
+.screen{display:none;width:100%;max-width:960px;padding:30px 20px;text-align:center;position:relative;z-index:1}
+.screen.active{display:block;animation:screenIn .8s cubic-bezier(.25,.46,.45,.94)}
+@keyframes screenIn{from{opacity:0;transform:translateY(50px) scale(.92)}to{opacity:1;transform:none}}
+
+/* ===== WELCOME ===== */
+.welcome-logo{width:220px;height:220px;border-radius:50%;object-fit:contain;margin:0 auto 24px;display:block;border:5px solid var(--cyan);box-shadow:0 0 60px rgba(0,240,255,.6),0 0 120px rgba(0,240,255,.2);animation:logoPulse 3s ease-in-out infinite;background:rgba(0,240,255,.03)}
+.game-title{font-size:2.6rem;font-weight:900;margin-bottom:8px;letter-spacing:4px;background:linear-gradient(90deg,var(--cyan),#fff,var(--green),var(--cyan));background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite;text-transform:uppercase}
+.arabic-title{font-size:2rem;direction:rtl;color:var(--gold);font-weight:700;margin-bottom:20px}
+.subtitle{color:var(--muted);margin-bottom:18px;font-size:1.1rem;line-height:1.8}
+.howto{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 24px;margin:0 auto 30px;max-width:650px;font-size:1rem;color:#8ecae6;line-height:2;position:relative;overflow:hidden}
+.howto::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:lineSweep 3s linear infinite}
+@keyframes lineSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.howto b{color:var(--cyan)}
+.howto .ar-line{direction:rtl;color:#b8e8ff;margin-top:8px;font-size:1.05rem}
+
+/* ===== FLAG BUTTONS ===== */
+.flag-btn{
+  display:inline-block;margin:10px 10px;padding:18px 50px 18px 44px;
+  font-size:1.15rem;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:2px;
+  border:none;cursor:pointer;position:relative;text-transform:uppercase;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 50%,calc(100% - 24px) 100%,0 100%,14px 50%);
+}
+.flag-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.15),transparent 60%);clip-path:inherit}
+.flag-btn::after{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(255,255,255,.2);clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%)}
+.fb-cyan{background:linear-gradient(135deg,#00d4e0,#007a8a);color:#001a20;box-shadow:0 0 30px rgba(0,240,255,.3)}
+.fb-cyan:hover{transform:translateX(6px) scale(1.05);box-shadow:0 0 50px rgba(0,240,255,.6)}
+.fb-green{background:linear-gradient(135deg,#00e870,#007a40);color:#001a10;box-shadow:0 0 30px rgba(0,255,136,.3)}
+.fb-green:hover{transform:translateX(6px) scale(1.05);box-shadow:0 0 50px rgba(0,255,136,.6)}
+.fb-gold{background:linear-gradient(135deg,#ffd700,#b8860b);color:#1a1000;box-shadow:0 0 30px rgba(255,215,0,.3)}
+.fb-gold:hover{transform:translateX(6px) scale(1.05);box-shadow:0 0 50px rgba(255,215,0,.6)}
+.fb-purple{background:linear-gradient(135deg,#c084fc,#6b21a8);color:#fff;box-shadow:0 0 30px rgba(168,85,247,.3)}
+.fb-purple:hover{transform:translateX(6px) scale(1.05);box-shadow:0 0 50px rgba(168,85,247,.6)}
+.flag-btn:active{transform:translateX(3px) scale(.96)}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border-radius:20px;padding:28px;backdrop-filter:blur(16px);border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(0,240,255,.1);animation:cardIn .7s cubic-bezier(.25,.46,.45,.94);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+@keyframes cardIn{from{opacity:0;transform:scale(.88) translateY(30px)}to{opacity:1;transform:none}}
+
+/* ===== HUD ===== */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.hud-item{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;letter-spacing:1px;padding:8px 16px;border-radius:8px;background:rgba(0,240,255,.05);border:1px solid var(--border);color:var(--cyan);text-transform:uppercase}
+.hud-item .val{color:var(--gold)}
+.streak-item{opacity:.3;transition:.3s}
+.streak-item.active{opacity:1;border-color:var(--orange);color:var(--orange);animation:streakGlow 1s infinite}
+@keyframes streakGlow{0%,100%{box-shadow:0 0 5px rgba(255,107,53,.3)}50%{box-shadow:0 0 15px rgba(255,107,53,.6)}}
+.score-badge{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.3);color:var(--gold)}
+.score-badge.bounce{animation:badgeBounce .5s ease}
+@keyframes badgeBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+
+/* ===== TIMER ===== */
+.timer-label{font-family:'Orbitron',monospace;font-size:.7rem;color:var(--muted);margin-bottom:4px;letter-spacing:2px;text-transform:uppercase}
+.timer-wrap{width:100%;height:10px;background:rgba(0,240,255,.08);border-radius:8px;margin-bottom:18px;overflow:hidden;border:1px solid rgba(0,240,255,.15)}
+.timer-bar{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width 1s linear;box-shadow:0 0 10px rgba(0,240,255,.4)}
+.timer-bar.low{background:linear-gradient(90deg,var(--pink),var(--orange));animation:timerFlash .4s infinite}
+@keyframes timerFlash{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ===== IMAGE ===== */
+.img-wrap{position:relative;width:100%;max-width:720px;margin:0 auto 18px;border-radius:16px;overflow:hidden;background:#020810;min-height:380px;display:flex;align-items:center;justify-content:center;border:2px solid var(--border);transition:all .4s}
+.img-wrap:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(0,240,255,.2)}
+.img-wrap.reveal-real{border-color:var(--green);box-shadow:0 0 50px rgba(0,255,136,.4)}
+.img-wrap.reveal-ai{border-color:var(--purple);box-shadow:0 0 50px rgba(168,85,247,.4)}
+.round-img{width:100%;height:auto;display:block;animation:imgReveal .9s cubic-bezier(.25,.46,.45,.94)}
+@keyframes imgReveal{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+.img-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse,#020810,#000)}
+.holo-spinner{width:60px;height:60px;position:relative}
+.holo-spinner .ring{position:absolute;inset:0;border-radius:50%;border:3px solid transparent}
+.holo-spinner .ring:nth-child(1){border-top-color:var(--cyan);animation:spin 1s linear infinite}
+.holo-spinner .ring:nth-child(2){inset:8px;border-top-color:var(--green);animation:spin 1.4s linear infinite reverse}
+.holo-spinner .ring:nth-child(3){inset:16px;border-top-color:var(--purple);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--cyan);font-family:'Orbitron',monospace;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.placeholder{width:100%;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;background:linear-gradient(135deg,#020810,#0a1628)}
+.placeholder .ph-emoji{font-size:4.5rem;filter:drop-shadow(0 0 20px rgba(0,240,255,.5))}
+.placeholder .ph-desc{font-size:1.15rem;color:var(--text);line-height:1.6}
+.placeholder .ph-tag{font-family:'Orbitron',monospace;font-size:.75rem;padding:6px 16px;border-radius:6px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.ph-tag.real{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.3)}
+.ph-tag.ai{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.3)}
+
+/* ===== DESC ===== */
+.desc{font-size:1.2rem;color:#b8e8ff;margin-bottom:22px;line-height:1.7;min-height:2.6em;animation:fadeUp .5s ease .2s both;text-shadow:0 0 20px rgba(0,240,255,.1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ===== GUESS BUTTONS (FLAG) ===== */
+.guess-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.guess-btn{
+  padding:18px 50px 18px 52px;font-size:1.05rem;
+  font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:2px;
+  border:none;cursor:pointer;position:relative;text-transform:uppercase;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%,16px 50%);
+}
+.guess-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.15),transparent 60%);clip-path:inherit}
+.guess-btn::after{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:rgba(255,255,255,.2);clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.btn-real{background:linear-gradient(135deg,#00e870,#007a40);color:#001a10;box-shadow:0 0 25px rgba(0,255,136,.25)}
+.btn-ai{background:linear-gradient(135deg,#c084fc,#6b21a8);color:#fff;box-shadow:0 0 25px rgba(168,85,247,.25)}
+.guess-btn:hover:not(:disabled){transform:translateX(6px) scale(1.06);filter:brightness(1.2)}
+.btn-real:hover:not(:disabled){box-shadow:0 0 50px rgba(0,255,136,.5)}
+.btn-ai:hover:not(:disabled){box-shadow:0 0 50px rgba(168,85,247,.5)}
+.guess-btn:active:not(:disabled){transform:translateX(3px) scale(.95)}
+.guess-btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+.guess-btn.correct-glow{box-shadow:0 0 50px rgba(0,255,136,.7)!important;animation:correctPulse .6s ease}
+.guess-btn.wrong-shake{animation:shake .5s ease}
+@keyframes correctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+
+/* ===== FEEDBACK ===== */
+.feedback{margin-top:20px;font-size:1.25rem;font-weight:700;min-height:2em;font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.feedback .correct-text{color:var(--green);text-shadow:0 0 20px rgba(0,255,136,.5);animation:popIn .4s cubic-bezier(.68,-.55,.27,1.55)}
+.feedback .wrong-text{color:var(--pink);text-shadow:0 0 20px rgba(255,45,117,.5);animation:popIn .4s cubic-bezier(.68,-.55,.27,1.55)}
+.feedback .reveal-text{color:#8ecae6;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:1.05rem;margin-top:6px;letter-spacing:0}
+@keyframes popIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.auto-count{margin-top:12px;font-family:'Orbitron',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:2px;animation:pulse 1s infinite}
+
+/* ===== CONFETTI ===== */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:999}
+.confetti{position:absolute;top:-12px;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+
+/* ===== RESULT ===== */
+.result-logo{width:200px;height:200px;border-radius:50%;object-fit:contain;margin:0 auto 16px;display:block;border:4px solid var(--cyan);box-shadow:0 0 50px rgba(0,240,255,.5);animation:logoPulse 3s ease-in-out infinite;background:rgba(0,240,255,.03)}
+.result-video{width:100%;max-width:210px;margin:16px auto 0;border-radius:14px;border:2px solid var(--border);box-shadow:0 0 30px rgba(0,240,255,.2);display:block}
+.result-emoji{font-size:4rem;margin:12px 0;animation:emojiBounce 1.2s ease infinite}
+@keyframes emojiBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-16px) scale(1.1)}}
+.score-big{font-family:'Orbitron',sans-serif;font-size:3.5rem;font-weight:900;margin:8px 0;background:linear-gradient(90deg,var(--gold),#fff,var(--gold));background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 2s linear infinite,scorePop .6s cubic-bezier(.68,-.55,.27,1.55)}
+@keyframes scorePop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.result-msg{color:var(--muted);font-size:1.05rem;margin-bottom:16px;line-height:1.7}
+.result-stats{display:flex;gap:12px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.stat-chip{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;letter-spacing:1px;background:rgba(0,240,255,.05);border:1px solid var(--border);padding:10px 16px;border-radius:8px}
+.stat-chip .g{color:var(--green)}.stat-chip .r{color:var(--pink)}.stat-chip .o{color:var(--orange)}
+.result-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.result-btn{padding:16px 36px 16px 40px;font-size:1rem;font-family:'Orbitron',sans-serif;font-weight:700;letter-spacing:1.5px;border:none;cursor:pointer;transition:all .25s;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%,12px 50%)}
+.result-btn:hover{transform:translateX(5px) scale(1.06);filter:brightness(1.2)}
+.result-btn:active{transform:translateX(2px) scale(.95)}
+.rb-play{background:linear-gradient(135deg,#00d4e0,#007a8a);color:#001a20}
+.rb-en{background:linear-gradient(135deg,#4361ee,#2d3ba8);color:#fff}
+.rb-ar{background:linear-gradient(135deg,#ffd700,#b8860b);color:#1a1000}
+.redirect-note{margin-top:22px;font-family:'Orbitron',monospace;font-size:.85rem;color:var(--cyan);letter-spacing:1px;animation:pulse 1.4s ease-in-out infinite}
+.redirect-note b{color:var(--gold)}
+
+/* ===== FOOTER ===== */
+footer{margin-top:auto;padding:16px;text-align:center;font-size:.85rem;color:var(--muted);background:rgba(0,0,0,.4);width:100%;position:relative;z-index:1;border-top:1px solid var(--border);font-family:'Orbitron',monospace;letter-spacing:1px}
+footer b{color:var(--gold)}
+
+@media(max-width:700px){
+  .game-title{font-size:1.7rem}.arabic-title{font-size:1.4rem}
+  .card{padding:18px}.welcome-logo{width:160px;height:160px}
+  .result-logo{width:150px;height:150px}
+  .guess-btn{padding:14px 30px 14px 34px;font-size:.85rem}
+  .img-wrap{min-height:260px}.flag-btn{padding:14px 30px 14px 34px;font-size:.95rem;margin:8px 4px}
+  .score-big{font-size:2.6rem}.hud-item{font-size:.75rem;padding:6px 10px}
+  .howto{font-size:.88rem;padding:14px 16px}.result-video{max-width:150px}
+}
+</style>
+</head>
+<body>
+
+<div id="sci-bg">
+  <div class="bg-fullscreen"></div>
+  <div class="grid-overlay"></div>
+  <div class="scan-line"></div>
+  <div id="molecules"></div>
+  <div id="dataStreams"></div>
+  <div id="particles"></div>
+</div>
+
+<div id="confetti"></div>
+<button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+
+<!-- LOADING -->
+<div id="loadingScreen">
+  <div class="loading-bg"></div>
+  <div class="loading-content">
+    <div class="loading-logo-wrap">
+      <div class="orbit-ring"></div><div class="orbit-ring r2"></div><div class="orbit-ring r3"></div>
+      <img src="https://res.cloudinary.com/rxaqognq/image/upload/v1796118947/QSCLOGO1.jpg" class="loading-logo" alt="QSC" onerror="this.style.display='none'">
+    </div>
+    <div class="loading-title">QASSIM SCIENCE CENTER</div>
+    <div class="loading-arabic">مركز القصيم العلمي</div>
+    <div class="loading-bar-wrap"><div class="loading-bar" id="loadBar"></div></div>
+    <div class="loading-pct" id="loadPct">INITIALIZING 0%</div>
+    <div class="loading-status">SCANNING DATABASE<span>.</span><span>.</span><span>.</span></div>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div class="screen active" id="welcomeScreen">
+  <img src="https://res.cloudinary.com/rxaqognq/image/upload/v1796118947/QSCLOGO1.jpg" class="welcome-logo" alt="QSC" onerror="this.style.display='none'">
+  <div class="game-title">REAL OR AI?</div>
+  <div class="arabic-title">حقيقي أم ذكاء اصطناعي؟</div>
+  <p class="subtitle">Welcome to the Qassim Science Center · مرحباً بكم في مركز القصيم العلمي</p>
+  <div class="howto">
+    <div>📸 <b>10 images</b> will appear. Identify each as <b>REAL</b> or <b>AI-GENERATED</b>.</div>
+    <div>⏱️ <b>20 seconds</b> per image. Build your <b>🔥 STREAK</b> for bonus points!</div>
+    <div class="ar-line">📸 ستظهر <b>10 صور</b>. حدد هل كل صورة <b>حقيقية</b> أو <b>مولّدة بالذكاء الاصطناعي</b>.</div>
+    <div class="ar-line">⏱️ <b>20 ثانية</b> لكل صورة. حافظ على <b>🔥 سلسلتك</b> لنقاط إضافية!</div>
+  </div>
+  <button class="flag-btn fb-cyan" onclick="startGame('en')">🇬 ENGLISH</button>
+  <button class="flag-btn fb-green" onclick="startGame('ar')">🇸 العربية</button>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="gameScreen">
+  <div class="card">
+    <div class="hud">
+      <span class="hud-item" id="roundLabel">ROUND <span class="val">1/10</span></span>
+      <span class="hud-item streak-item" id="streakLabel">🔥 <span class="val">0</span></span>
+      <span class="hud-item score-badge" id="scoreLabel">SCORE <span class="val">0</span></span>
+    </div>
+    <div class="timer-label" id="timerLabel">TIME REMAINING</div>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="img-wrap" id="imgWrap"></div>
+    <div class="desc" id="descLabel"></div>
+    <div class="guess-btns">
+      <button class="guess-btn btn-real" id="btnReal" onclick="guess(true)">📷 <span id="btnRealText">REAL</span></button>
+      <button class="guess-btn btn-ai" id="btnAI" onclick="guess(false)">🤖 <span id="btnAIText">AI GEN</span></button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="auto-count" id="autoCount"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="screen" id="resultScreen">
+  <div class="card">
+    <img src="https://res.cloudinary.com/rxaqognq/image/upload/v1796118947/QSCLOGO1.jpg" class="result-logo" alt="QSC" onerror="this.style.display='none'">
+    <video class="result-video" id="resultVideo" autoplay loop muted playsinline></video>
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <h1 id="resultTitle" style="font-size:1.4rem;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px">GAME COMPLETE</h1>
+    <div class="score-big" id="finalScore">0/10</div>
+    <p class="result-msg" id="resultMsg"></p>
+    <div class="result-stats">
+      <span class="stat-chip"><span class="g">✔</span> <span id="statCorrect">0</span></span>
+      <span class="stat-chip"><span class="r">✘</span> <span id="statWrong">0</span></span>
+      <span class="stat-chip"><span class="o">🔥</span> <span id="statStreak">0</span></span>
+    </div>
+    <div class="result-btns">
+      <button class="result-btn rb-play" id="btnPlayAgain" onclick="restart()">🔄 REPLAY</button>
+      <button class="result-btn rb-en" onclick="startGame('en')">🇬 EN</button>
+      <button class="result-btn rb-ar" onclick="startGame('ar')">🇸 AR</button>
+    </div>
+    <div class="redirect-note" id="redirectNote"></div>
+  </div>
+</div>
+
+<footer><span id="madeByText">MADE BY</span> <b>RIYAZ KHAN</b> — QSTA · QASSIM · UNAIZAH</footer>
+
+<script>
+const T={
+  en:{
+    round:r=>`ROUND <span class="val">${r}/10</span>`,
+    score:s=>`SCORE <span class="val">${s}</span>`,
+    real:"REAL",ai:"AI GEN",
+    correct:"✅ CORRECT!",wrong:"❌ WRONG!",timeUp:"⏰ TIME UP!",
+    wasReal:"This is a REAL photograph.",wasAI:"This is an AI-GENERATED image.",
+    title:"GAME COMPLETE",again:"🔄 REPLAY",madeBy:"MADE BY",
+    loading:"LOADING ASSET...",timer:"TIME REMAINING",
+    autoNext:s=>`⏭ NEXT IN ${s}...`,
+    redirect:s=>`⟳ AUTO-RETURN TO HOME IN <b>${s}s</b>`,
+    msgs:["🌟 LEGENDARY! You have the eye of a true scientist!","👍 EXCELLENT! You detect AI like a pro!","🤔 NOT BAD! AI is getting really convincing...","💪 KEEP TRYING! The future belongs to curious minds."]
+  },
+  ar:{
+    round:r=>`الجولة <span class="val">${r}/10</span>`,
+    score:s=>`النقاط <span class="val">${s}</span>`,
+    real:"حقيقية",ai:"ذكاء اصطناعي",
+    correct:"✅ صحيحة!",wrong:"❌ خاطئة!",timeUp:"⏰ انتهى الوقت!",
+    wasReal:"هذه صورة حقيقية.",wasAI:"هذه صورة مولّدة بالذكاء الاصطناعي.",
+    title:"انتهت اللعبة",again:"🔄 العب مجدداً",madeBy:"تصميم",
+    loading:"جاري التحميل...",timer:"الوقت المتبقي",
+    autoNext:s=>`⏭ التالي خلال ${s}...`,
+    redirect:s=>`⟳ العودة تلقائياً للرئيسية خلال <b>${s}</b> ثانية`,
+    msgs:["🌟 أسطوري! لديك عين عالم حقيقي!","👍 ممتاز! تكتشف الذكاء الاصطناعي بسهولة!","🤔 ليس سيئاً! الذكاء الاصطناعي أصبح مقنعاً جداً...","💪 حاول مجدداً! المستقبل للعقول الفضولية."]
+  }
+};
+
+const TOTAL=10;
+const rounds=[
+  {type:"real",
+    urls:["https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900&q=85","https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=85"],
+    en:"A calm mountain lake reflecting the sky at dawn.",
+    ar:"بحيرة جبلية هادئة تعكس السماء عند الفجر."},
+  {type:"ai",
+    urls:["https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85","https://images.unsplash.com/photo-1493514789931-586cb221d7a7?w=900&q=85"],
+    en:"A futuristic neon city with glowing towers at night.",
+    ar:"مدينة نيون مستقبلية بأبراج متوهجة في الليل."},
+  {type:"real",
+    urls:["https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=85","https://images.unsplash.com/photo-1474932430478-367dbb6832c1?w=900&q=85"],
+    en:"Sunlight filtering through a dense green forest.",
+    ar:"أشعة الشمس تخترق غابة خضراء كثيفة."},
+  {type:"ai",
+    urls:["https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=900&q=85","https://images.unsplash.com/photo-1546776310-eef45dd6d63c?w=900&q=85"],
+    en:"A humanoid robot with glowing circuits in a laboratory.",
+    ar:"روبوت بشري الشكل بدوائر متوهجة في مختبر."},
+  {type:"real",
+    urls:["https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=900&q=85","https://images.unsplash.com/photo-1467890947394-8171244e5410?w=900&q=85"],
+    en:"A powerful waterfall crashing into a rocky pool.",
+    ar:"شلال قوي يسقط في بركة صخرية."},
+  {type:"ai",
+    urls:["https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=900&q=85","https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=900&q=85"],
+    en:"A person made of glowing digital particles in a data stream.",
+    ar:"شخصية مكوّنة من جسيمات رقمية متوهجة في تيار بيانات."},
+  {type:"real",
+    urls:["https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900&q=85","https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&q=85"],
+    en:"Golden sunset painting the mountain valley in warm light.",
+    ar:"غروب ذهبي يلوّن الوادي الجبلي بضوء دافئ."},
+  {type:"ai",
+    urls:["https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=900&q=85","https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=85"],
+    en:"An alien landscape with multiple moons and crystal formations.",
+    ar:"منظر كوني غريب بأقمار متعددة وتكوينات كريستالية."},
+  {type:"real",
+    urls:["https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=900&q=85","https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&q=85"],
+    en:"Crystal-clear ocean waves on a tropical sandy beach.",
+    ar:"أمواج محيط صافية على شاطئ رملي استوائي."},
+  {type:"ai",
+    urls:["https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=900&q=85","https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=900&q=85"],
+    en:"A surreal landscape where rivers flow upward into the sky.",
+    ar:"منظر خيالي حيث الأنهار تتدفق صعوداً نحو السماء."}
+];
+
+let lang="en",order=[],idx=0,score=0,streak=0,bestStreak=0;
+let correctCount=0,wrongCount=0,answered=false;
+let roundTimer=null,timeLeft=0;
+const ROUND_TIME=20;
+let autoNextTimer=null,redirectInterval=null;
+let muted=false,audioCtx=null;
+
+function initAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume()}
+function playSound(type){
+  if(muted||!audioCtx)return;
+  try{
+    const now=audioCtx.currentTime;
+    if(type==="fanfare"){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type="sine";o.frequency.setValueAtTime(f,now+i*.12);g.gain.setValueAtTime(.22,now+i*.12);g.gain.exponentialRampToValueAtTime(.01,now+i*.12+.35);o.start(now+i*.12);o.stop(now+i*.12+.35)});return}
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+    if(type==="correct"){o.type="sine";o.frequency.setValueAtTime(523,now);o.frequency.setValueAtTime(659,now+.08);o.frequency.setValueAtTime(784,now+.16);g.gain.setValueAtTime(.28,now);g.gain.exponentialRampToValueAtTime(.01,now+.35);o.start(now);o.stop(now+.35)}
+    else if(type==="wrong"){o.type="sawtooth";o.frequency.setValueAtTime(200,now);o.frequency.exponentialRampToValueAtTime(80,now+.3);g.gain.setValueAtTime(.25,now);g.gain.exponentialRampToValueAtTime(.01,now+.3);o.start(now);o.stop(now+.3)}
+    else if(type==="click"){o.type="sine";o.frequency.setValueAtTime(880,now);g.gain.setValueAtTime(.12,now);g.gain.exponentialRampToValueAtTime(.01,now+.08);o.start(now);o.stop(now+.08)}
+  }catch(e){}
+}
+function toggleSound(){muted=!muted;document.getElementById('soundToggle').textContent=muted?'🔇':'🔊';if(!muted){initAudio();playSound('click')}}
+
+function createMolecules(){const c=document.getElementById('molecules');for(let i=0;i<10;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','molecule');s.setAttribute('width','80');s.setAttribute('height','80');s.setAttribute('viewBox','0 0 80 80');const cx=40,cy=40,r=25;let h='';for(let j=0;j<3;j++){const a=(j/3)*Math.PI*2-Math.PI/2,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/><circle cx="${x}" cy="${y}" r="6"/>`}h+=`<circle class="nucleus" cx="${cx}" cy="${cy}" r="8"/>`;s.innerHTML=h;s.style.left=Math.random()*90+'%';s.style.animationDuration=(Math.random()*20+15)+'s';s.style.animationDelay=(Math.random()*15)+'s';c.appendChild(s)}}
+function createDataStreams(){const c=document.getElementById('dataStreams');const ch='010110000101001011010010110011010100110010101101001011001101';for(let i=0;i<14;i++){const d=document.createElement('div');d.className='data-stream';let t='';for(let j=0;j<35;j++)t+=ch[Math.floor(Math.random()*ch.length)]+'\n';d.textContent=t;d.style.left=Math.random()*100+'%';d.style.animationDuration=(Math.random()*8+6)+'s';d.style.animationDelay=(Math.random()*10)+'s';c.appendChild(d)}}
+function createParticles(){const c=document.getElementById('particles');const cols=['#00f0ff','#00ff88','#a855f7','#ffd700','#ff2d75'];for(let i=0;i<35;i++){const p=document.createElement('div');p.className='particle';const s=Math.random()*6+2;p.style.width=s+'px';p.style.height=s+'px';p.style.left=Math.random()*100+'%';p.style.background=cols[Math.floor(Math.random()*cols.length)];p.style.boxShadow=`0 0 ${s*2}px ${p.style.background}`;p.style.animationDuration=(Math.random()*18+10)+'s';p.style.animationDelay=(Math.random()*14)+'s';c.appendChild(p)}}
+createMolecules();createDataStreams();createParticles();
+
+function fireConfetti(){const c=document.getElementById('confetti');const cols=['#00f0ff','#00ff88','#a855f7','#ffd700','#ff2d75','#fff'];for(let i=0;i<70;i++){const el=document.createElement('div');el.className='confetti';el.style.left=Math.random()*100+'%';el.style.background=cols[Math.floor(Math.random()*cols.length)];const sz=Math.random()*9+4;el.style.width=sz+'px';el.style.height=sz+'px';el.style.borderRadius=Math.random()>.5?'50%':'2px';el.style.animationDuration=(Math.random()*2+1.5)+'s';el.style.animationDelay=(Math.random()*.6)+'s';c.appendChild(el);setTimeout(()=>el.remove(),4500)}}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+window.addEventListener('load',()=>{
+  const bar=document.getElementById('loadBar'),pct=document.getElementById('loadPct');
+  const start=Date.now(),DUR=3200;
+  const iv=setInterval(()=>{const el=Date.now()-start;let p=Math.min(100,(el/DUR)*100);bar.style.width=p+'%';pct.textContent=`INITIALIZING ${Math.floor(p)}%`;if(el>=DUR){clearInterval(iv);bar.style.width='100%';pct.textContent='INITIALIZING 100%';setTimeout(()=>{document.getElementById('loadingScreen').classList.add('hide')},500)}});
+});
+
+function spinnerHTML(t){return `<div class="img-loading"><div class="holo-spinner"><div class="ring"></div><div class="ring"></div><div class="ring"></div></div><div class="loading-text">${t}</div></div>`}
+function placeholderHTML(r){const t=T[lang];const tag=r.type==='real'?`<span class="ph-tag real">📷 ${t.real}</span>`:`<span class="ph-tag ai">🤖 ${t.ai}</span>`;return `<div class="placeholder"><div class="ph-emoji">${r.type==='real'?'🏞️':'✨'}</div><div class="ph-desc">${r[lang]}</div>${tag}</div>`}
+function tryLoad(wrap,urls,i,timeout,r){
+  if(i>=urls.length){wrap.innerHTML=placeholderHTML(r);onImageReady();return}
+  const img=new Image();let done=false;
+  const to=setTimeout(()=>{if(!done){done=true;tryLoad(wrap,urls,i+1,timeout,r)}},10000);
+  img.onload=()=>{if(!done){done=true;clearTimeout(to);wrap.innerHTML='';img.className='round-img';wrap.appendChild(img);onImageReady()}};
+  img.onerror=()=>{if(!done){done=true;clearTimeout(to);tryLoad(wrap,urls,i+1,timeout,r)}};
+  img.src=urls[i];
+}
+function loadRoundImage(r){const w=document.getElementById('imgWrap');w.className='img-wrap';w.innerHTML=spinnerHTML(T[lang].loading);tryLoad(w,r.urls,0,10000,r)}
+
+function onImageReady(){startRoundTimer()}
+function startRoundTimer(){
+  clearInterval(roundTimer);timeLeft=ROUND_TIME;
+  const bar=document.getElementById('timerBar');bar.classList.remove('low');bar.style.width='100%';
+  roundTimer=setInterval(()=>{timeLeft--;bar.style.width=(timeLeft/ROUND_TIME*100)+'%';if(timeLeft<=5)bar.classList.add('low');if(timeLeft<=0){clearInterval(roundTimer);timeUp()}},1000);
+}
+
+function startGame(l){
+  initAudio();playSound('click');
+  lang=l;document.documentElement.dir=(l==='ar')?'rtl':'ltr';document.documentElement.lang=l;
+  idx=0;score=0;streak=0;bestStreak=0;correctCount=0;wrongCount=0;
+  order=[...rounds].sort(()=>Math.random()-.5);
+  updateStaticTexts();cancelRedirect();clearAutoNext();
+  show('gameScreen');loadRound();
+}
+function updateStaticTexts(){
+  const t=T[lang];
+  document.getElementById('btnRealText').textContent=t.real;
+  document.getElementById('btnAIText').textContent=t.ai;
+  document.getElementById('btnPlayAgain').textContent=t.again;
+  document.getElementById('madeByText').textContent=t.madeBy;
+  document.getElementById('timerLabel').textContent=t.timer;
+}
+function loadRound(){
+  answered=false;const r=order[idx],t=T[lang];
+  document.getElementById('roundLabel').innerHTML=t.round(idx+1);
+  updateScoreDisplay();
+  const sl=document.getElementById('streakLabel');sl.innerHTML='🔥 <span class="val">0</span>';sl.classList.remove('active');
+  document.getElementById('descLabel').textContent=r[lang];
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('autoCount').textContent='';
+  const br=document.getElementById('btnReal'),ba=document.getElementById('btnAI');
+  br.disabled=false;ba.disabled=false;br.className='guess-btn btn-real';ba.className='guess-btn btn-ai';
+  loadRoundImage(r);
+}
+function updateScoreDisplay(){
+  const t=T[lang];const b=document.getElementById('scoreLabel');
+  b.innerHTML=t.score(score);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce');
+  const sl=document.getElementById('streakLabel');
+  if(streak>=2){sl.innerHTML=`🔥 <span class="val">${streak}</span>`;sl.classList.add('active')}
+  else{sl.innerHTML='🔥 <span class="val">0</span>';sl.classList.remove('active')}
+}
+function guess(isReal){
+  if(answered)return;answered=true;clearInterval(roundTimer);
+  const r=order[idx],t=T[lang];
+  const correct=(r.type==='real')===isReal;
+  if(correct){score++;streak++;correctCount++;if(streak>bestStreak)bestStreak=streak}else{streak=0;wrongCount++}
+  updateScoreDisplay();
+  const wrap=document.getElementById('imgWrap');
+  wrap.classList.add(r.type==='real'?'reveal-real':'reveal-ai');
+  if(correct){playSound('correct');fireConfetti();(isReal?document.getElementById('btnReal'):document.getElementById('btnAI')).classList.add('correct-glow')}
+  else{playSound('wrong');(isReal?document.getElementById('btnReal'):document.getElementById('btnAI')).classList.add('wrong-shake')}
+  document.getElementById('feedback').innerHTML=(correct?`<span class="correct-text">${t.correct}</span>`:`<span class="wrong-text">${t.wrong}</span>`)+`<div class="reveal-text">${r.type==='real'?t.wasReal:t.wasAI}</div>`;
+  document.getElementById('btnReal').disabled=true;document.getElementById('btnAI').disabled=true;
+  startAutoNext();
+}
+function timeUp(){
+  if(answered)return;answered=true;
+  const t=T[lang];streak=0;wrongCount++;
+  updateScoreDisplay();playSound('wrong');
+  const r=order[idx];
+  document.getElementById('imgWrap').classList.add(r.type==='real'?'reveal-real':'reveal-ai');
+  document.getElementById('feedback').innerHTML=`<span class="wrong-text">${t.timeUp}</span><div class="reveal-text">${r.type==='real'?t.wasReal:t.wasAI}</div>`;
+  document.getElementById('btnReal').disabled=true;document.getElementById('btnAI').disabled=true;
+  startAutoNext();
+}
+function startAutoNext(){
+  let s=3;
+  const el=document.getElementById('autoCount');
+  el.textContent=T[lang].autoNext(s);
+  autoNextTimer=setInterval(()=>{
+    s--;
+    if(s>0){el.textContent=T[lang].autoNext(s)}
+    else{clearAutoNext();nextRound()}
+  },1000);
+}
+function clearAutoNext(){if(autoNextTimer){clearInterval(autoNextTimer);autoNextTimer=null}}
+function nextRound(){idx++;if(idx>=TOTAL)return showResults();loadRound()}
+
+function showResults(){
+  const t=T[lang];show('resultScreen');
+  document.getElementById('finalScore').textContent=`${score}/${TOTAL}`;
+  document.getElementById('resultTitle').textContent=t.title;
+  document.getElementById('statCorrect').textContent=correctCount;
+  document.getElementById('statWrong').textContent=wrongCount;
+  document.getElementById('statStreak').textContent=bestStreak;
+  const won=score>=6;
+  const vid=document.getElementById('resultVideo');
+  vid.src=won?'https://res.cloudinary.com/rxaqognq/video/upload/v1796121833/happy.mp4':'https://res.cloudinary.com/rxaqognq/video/upload/v1796121831/sad.mp4';
+  vid.style.display='block';vid.play().catch(()=>{});
+  let emoji,msg;
+  if(score>=8){emoji="🏆";msg=t.msgs[0]}
+  else if(score>=6){emoji="🌟";msg=t.msgs[1]}
+  else if(score>=4){emoji="🤖";msg=t.msgs[2]}
+  else{emoji="💡";msg=t.msgs[3]}
+  document.getElementById('resultEmoji').textContent=emoji;
+  document.getElementById('resultMsg').textContent=msg;
+  playSound('fanfare');
+  if(won){fireConfetti();setTimeout(fireConfetti,900)}
+  startRedirect();
+}
+function startRedirect(){
+  cancelRedirect();let s=20;
+  const note=document.getElementById('redirectNote');
+  note.textContent=T[lang].redirect(s);
+  redirectInterval=setInterval(()=>{s--;note.textContent=T[lang].redirect(s);if(s<=0){cancelRedirect();location.reload()}},1000);
+}
+function cancelRedirect(){if(redirectInterval){clearInterval(redirectInterval);redirectInterval=null}}
+function restart(){cancelRedirect();clearAutoNext();startGame(lang)}
+</script>
+</body>
+</html>
